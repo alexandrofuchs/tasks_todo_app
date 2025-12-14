@@ -12,10 +12,11 @@ abstract class AppTheme {
         ),
         backgroundColor: AppColors.primaryDarkColor,
       ),
+      iconTheme: IconThemeData(color: AppColors.primaryLightColor),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          backgroundColor: AppColors.primaryDarkColor,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primaryLightColor,
+          foregroundColor: Colors.black38,
           selectedForegroundColor: Colors.white,
           selectedBackgroundColor: AppColors.primaryBaseColor,
           textStyle: TextStyle(fontWeight: FontWeight.w600),

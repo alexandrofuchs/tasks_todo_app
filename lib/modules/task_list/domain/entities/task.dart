@@ -1,15 +1,25 @@
 import 'package:equatable/equatable.dart';
 
+enum TaskStatus {
+  pending,
+  done;
+
+  const TaskStatus();
+
+  bool get isPending => this == TaskStatus.pending;
+  bool get isDone => this == TaskStatus.done;
+}
+
 class Task extends Equatable {
   final String title;
-  final bool isDone;
+  final TaskStatus taskStatus;
 
-  const Task(this.title, {this.isDone = false});
+  const Task(this.title, {this.taskStatus = TaskStatus.pending});
 
   @override
-  List<Object> get props => [title, isDone];
+  List<Object> get props => [title];
 
-  Task copyWith({String? title, bool? isDone}) {
-    return Task(title ?? this.title, isDone: isDone ?? this.isDone);
+  Task copyWith({String? title, TaskStatus? taskStatus}) {
+    return Task(title ?? this.title, taskStatus: taskStatus ?? this.taskStatus);
   }
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:task_todo_app/core/theme/colors/app_colors.dart';
 import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/bloc/tasks_bloc.dart';
-import 'package:task_todo_app/modules/task_list/presentation/widgets/add_new_task_widget.dart';
-import 'package:task_todo_app/modules/task_list/presentation/widgets/task_list.dart';
+import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/widgets/add_new_task_widget.dart';
+import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/widgets/task_list.dart';
 
 class TasksPage extends StatefulWidget {
   const TasksPage({super.key});
@@ -36,31 +37,31 @@ class _TasksPageState extends State<TasksPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Suas Tarefas")),
-      body: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          children: [
-            Expanded(
-              child: BlocBuilder<TasksBloc, TasksBlocState>(
-                bloc: bloc,
-                builder: (context, state) => switch (state.status) {
-                  TasksBlocStatus.initial => SizedBox(),
+      appBar: AppBar(toolbarHeight: 30),
+      body: Column(
+        children: [
+          Expanded(
+            child: BlocBuilder<TasksBloc, TasksBlocState>(
+              bloc: bloc,
+              builder: (context, state) => switch (state.status) {
+                TasksBlocStatus.initial => SizedBox(),
 
-                  TasksBlocStatus.loaded => TaskListWidget(
-                    taskList: state.taskList,
-                    bloc: bloc,
-                  ),
-                  TasksBlocStatus.failed => SizedBox(),
-                },
-              ),
+                TasksBlocStatus.loaded => TaskListWidget(
+                  taskList: state.filteredTaskList,
+                  bloc: bloc,
+                ),
+                TasksBlocStatus.failed => SizedBox(),
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: FloatingActionButton.extended(
+        label: Text("Nova tarefa"),
         isExtended: true,
-        child: Icon(Icons.add),
+        icon: Icon(Icons.add),
+        backgroundColor: AppColors.primaryDarkColor,
         onPressed: () {
           showModalBottomSheet<void>(
             context: context,

@@ -22,22 +22,20 @@ class TaskItem extends StatelessWidget {
       decoration: BoxDecoration(
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBaseColor,
-            blurRadius: 1,
-            spreadRadius: 1,
+            color: AppColors.primaryDarkColor,
+            blurRadius: 3,
+            spreadRadius: 0,
 
-            offset: Offset(0, 1),
+            offset: Offset(0, 0),
           ),
         ],
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(15),
-          bottomRight: Radius.circular(15),
+          topLeft: Radius.circular(1),
+          topRight: Radius.circular(5),
+          bottomLeft: Radius.circular(5),
+          bottomRight: Radius.circular(1),
         ),
-        gradient: LinearGradient(
-          begin: AlignmentGeometry.topLeft,
-          stops: [.4, .7],
-          colors: [AppColors.secundaryColor, AppColors.secundaryColor],
-        ),
+        color: AppColors.backgroundColor,
       ),
       child: Row(
         children: [
@@ -47,6 +45,10 @@ class TaskItem extends StatelessWidget {
             style: TextStyle(
               color: AppColors.primaryDarkColor,
               fontWeight: FontWeight.w500,
+              decoration: task.taskStatus.isPending
+                  ? TextDecoration.none
+                  : TextDecoration.lineThrough,
+              decorationThickness: 2,
             ),
           ),
         ],
