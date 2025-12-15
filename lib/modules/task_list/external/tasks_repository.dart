@@ -16,16 +16,16 @@ class TasksRepository implements ITasksRepository {
   @override
   Future<List<Task>> loadTasks() async {
     final res = _sharedPreferences.getStringList(_storeTasksKey) ?? [];
-    return TaskAdapter.fromList(res);
+    return TaskAdapter.fromJsonList(res);
   }
 
   @override
-  Future<void> saveTask(Task task) async {
+  Future<bool> saveTasks(List<Task> tasks) async {
     final list = await loadTasks();
-    list.add(task);
-    await _sharedPreferences.setStringList(
-      _storeTasksKey,
-      TaskAdapter.toStringList(list),
-    );
+    list.addAll(tasks);
+
+    final jsonlist = TaskAdapter.toJsonList(tasks);
+
+    return await _sharedPreferences.setStringList(_storeTasksKey, jsonlist);
   }
 }

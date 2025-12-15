@@ -7,7 +7,9 @@ import 'package:task_todo_app/modules/task_list/external/tasks_repository.dart';
 
 final getIt = GetIt.instance;
 
+/// Tasks Module Initialization Class
 abstract class TasksModule {
+  /// Initializes the Tasks Module dependencies
   static Future<void> init() async {
     final sharedPreferences = await SharedPreferences.getInstance();
 

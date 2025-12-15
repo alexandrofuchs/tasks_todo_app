@@ -13,53 +13,74 @@ class TasksBloc extends Bloc<TasksBlocEvent, TasksBlocState> {
   TasksBloc({
     required ILoadTasksUsecase loadTasksUsecase,
     required ISaveTaskUsecase saveTaskUsecase,
-  }) : super(TasksBlocState(TasksBlocStatus.initial)) {
+  }) : super(TasksBlocState(TaskListStatus.initial)) {
     on<OnLoadTasks>((event, emit) async {
-      // final res = await loadTasksUsecase();
+      final res = await loadTasksUsecase();
 
-      List<Task> taskList = [Task("Task 1"), Task("Task 2"), Task("Task 3")];
-
-      emit(
-        TasksBlocState(
-          TasksBlocStatus.loaded,
-          sourceTaskList: taskList,
-          filteredTaskList: taskList,
-          taskFilter: TaskFilter.all,
+      res.resolve(
+        onFail: (err) => emit(TasksBlocState(TaskListStatus.failed)),
+        onSuccess: (data) => emit(
+          TasksBlocState(
+            TaskListStatus.loaded,
+            sourceTaskList: data,
+            filteredTaskList: data,
+            taskFilter: TaskFilter.all,
+          ),
         ),
       );
-
-      // res.resolve(
-      //   onFail: (err) => emit(TasksBlocState(TasksBlocStatus.failed)),
-      //   onSuccess: (data) => emit(TasksBlocState(TasksBlocStatus.loaded)),
-      // );
     });
 
-    on<OnSaveTasks>((event, emit) async {
-      // final res = await saveTaskUsecase(event.task);
-
+    on<OnAddTasks>((event, emit) async {
       final updatedList = Set.of(state.sourceTaskList)..addAll(event.tasks);
 
-      emit(
-        state.copyWith(
-          sourceTaskList: updatedList.toList(),
-          filteredTaskList: _filterList(state.taskFilter, updatedList.toList()),
+      final res = await saveTaskUsecase(updatedList.toList());
+
+      res.resolve(
+        onFail: (err) =>
+            emit(state.copyWith(lastActionStatus: LastActionStatus.failed)),
+        onSuccess: (data) => emit(
+          state.copyWith(
+            lastActionStatus: LastActionStatus.added,
+            sourceTaskList: updatedList.toList(),
+            filteredTaskList: _filterList(
+              state.taskFilter,
+              updatedList.toList(),
+            ),
+          ),
         ),
       );
-
-      // res.resolve(
-      //   onFail: (err) => emit(TasksBlocState(TasksBlocStatus.failed)),
-      //   onSuccess: (data) => emit(TasksBlocState(TasksBlocStatus.loaded)),
-      // );
     });
 
     on<OnSetTasks>((event, emit) async {
-      // final res = await saveTaskUsecase(event.task);
-
       final updatedList = state.sourceTaskList
           .where((e) => !event.modifiedTasks.contains(e))
           .toList();
 
       updatedList.addAll(event.modifiedTasks);
+
+      final finalList = updatedList.toList();
+
+      final res = await saveTaskUsecase(finalList);
+
+      res.resolve(
+        onFail: (err) =>
+            emit(state.copyWith(lastActionStatus: LastActionStatus.failed)),
+        onSuccess: (data) => emit(
+          state.copyWith(
+            lastActionStatus: LastActionStatus.modified,
+            sourceTaskList: finalList,
+            filteredTaskList: _filterList(state.taskFilter, finalList),
+          ),
+        ),
+      );
+    });
+
+    on<OnMarkAsRemovedTasks>((event, emit) async {
+      final updatedList = state.sourceTaskList
+          .where((e) => !event.tasksToRemove.contains(e))
+          .toList();
+
+      updatedList.addAll(event.tasksToRemove);
 
       final finalList = updatedList.toList();
 
@@ -69,31 +90,26 @@ class TasksBloc extends Bloc<TasksBlocEvent, TasksBlocState> {
           filteredTaskList: _filterList(state.taskFilter, finalList),
         ),
       );
-
-      // res.resolve(
-      //   onFail: (err) => emit(TasksBlocState(TasksBlocStatus.failed)),
-      //   onSuccess: (data) => emit(TasksBlocState(TasksBlocStatus.loaded)),
-      // );
     });
 
     on<OnRemoveTasks>((event, emit) async {
-      // final res = await saveTaskUsecase(event.task);
-
       final updatedList = state.sourceTaskList
           .where((e) => !event.tasksToRemove.contains(e))
           .toList();
 
-      emit(
-        state.copyWith(
-          sourceTaskList: updatedList,
-          filteredTaskList: _filterList(state.taskFilter, updatedList),
+      final res = await saveTaskUsecase(updatedList);
+
+      res.resolve(
+        onFail: (err) =>
+            emit(state.copyWith(lastActionStatus: LastActionStatus.failed)),
+        onSuccess: (data) => emit(
+          state.copyWith(
+            lastActionStatus: LastActionStatus.removed,
+            sourceTaskList: updatedList,
+            filteredTaskList: _filterList(state.taskFilter, updatedList),
+          ),
         ),
       );
-
-      // res.resolve(
-      //   onFail: (err) => emit(TasksBlocState(TasksBlocStatus.failed)),
-      //   onSuccess: (data) => emit(TasksBlocState(TasksBlocStatus.loaded)),
-      // );
     });
 
     on<OnFilterTasks>((event, emit) async {
@@ -103,11 +119,6 @@ class TasksBloc extends Bloc<TasksBlocEvent, TasksBlocState> {
           filteredTaskList: _filterList(event.filter, state.sourceTaskList),
         ),
       );
-
-      // res.resolve(
-      //   onFail: (err) => emit(TasksBlocState(TasksBlocStatus.failed)),
-      //   onSuccess: (data) => emit(TasksBlocState(TasksBlocStatus.loaded)),
-      // );
     });
   }
 

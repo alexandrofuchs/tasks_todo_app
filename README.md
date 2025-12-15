@@ -1,16 +1,26 @@
-# task_todo_app
+# Task Todo App
 
-A new Flutter project.
+## Visão geral do projeto
 
-## Getting Started
+### Base de Arquitetura: 
+ * Modular / Clean Architecture
 
-This project is a starting point for a Flutter application.
+### Pacotes principais: 
+ * flutter_bloc, get_it, equatable, shared_preferences, flutter_animate.
 
-A few resources to get you started if this is your first Flutter project:
+### Ponto de entrada: 
+ * main.dart — inicializa TasksModule e roda AppEntry usando AppTheme.light() e TasksPage. 
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### Estrutura principal (resumo):
+ * lib — código fonte da app
+ * core/ — exceções, logs, helpers, tema e widgets comuns
+ * modules/ — módulos da aplicação (task_list) - (domain, external, presentation)
+ * assets — assets usados na aplicação
+    * fontes (assets/fonts/quicksand/...)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Tema/Estilo: 
+ * Fonte custom Quicksand declarada em pubspec.yaml; AppTheme implementado em core/theme e usado globalmente.
+
+### Observações: 
+ * Projeto usa get_it para injeção/serviços e flutter_bloc para estado;
+ * TasksModule.init() é chamado antes de runApp para inicialização modular.

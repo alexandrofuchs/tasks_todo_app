@@ -4,7 +4,7 @@ import 'package:task_todo_app/modules/task_list/domain/entities/task.dart';
 import 'package:task_todo_app/modules/task_list/domain/i_repositories/i_tasks_repository.dart';
 
 abstract class ISaveTaskUsecase {
-  Future<IResponseResult<void>> call(Task task);
+  Future<IResponseResult<bool>> call(List<Task> tasks);
 }
 
 class SaveTaskUsecase implements ISaveTaskUsecase {
@@ -13,10 +13,9 @@ class SaveTaskUsecase implements ISaveTaskUsecase {
   SaveTaskUsecase(this._repository);
 
   @override
-  Future<IResponseResult<void>> call(Task task) async {
+  Future<IResponseResult<bool>> call(List<Task> tasks) async {
     try {
-      await _repository.saveTask(task);
-      return Success('ok');
+      return Success(await _repository.saveTasks(tasks));
     } catch (e) {
       return Fail(AppException(id: e, method: call, namespace: this));
     }

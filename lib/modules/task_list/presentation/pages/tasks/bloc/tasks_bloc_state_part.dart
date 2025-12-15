@@ -1,11 +1,15 @@
 part of 'tasks_bloc.dart';
 
-enum TasksBlocStatus { initial, loaded, failed }
+enum TaskListStatus { initial, loaded, failed }
+
+enum LastActionStatus { added, removed, modified, none, failed }
 
 enum TaskFilter { pending, done, all }
 
 class TasksBlocState extends Equatable {
-  final TasksBlocStatus status;
+  final TaskListStatus listStatus;
+  final LastActionStatus lastActionStatus;
+
   final List<Task> sourceTaskList;
   final List<Task> filteredTaskList;
 
@@ -14,7 +18,8 @@ class TasksBlocState extends Equatable {
   final DateTime? updatedAt;
 
   const TasksBlocState(
-    this.status, {
+    this.listStatus, {
+    this.lastActionStatus = LastActionStatus.none,
     this.sourceTaskList = const [],
     this.filteredTaskList = const [],
     this.updatedAt,
@@ -23,20 +28,24 @@ class TasksBlocState extends Equatable {
 
   @override
   List<Object?> get props => [
-    status,
+    listStatus,
+    lastActionStatus,
     sourceTaskList,
     filteredTaskList,
     updatedAt,
+    taskFilter,
   ];
 
   TasksBlocState copyWith({
-    TasksBlocStatus? status,
+    TaskListStatus? listStatus,
+    LastActionStatus? lastActionStatus,
     List<Task>? sourceTaskList,
     List<Task>? filteredTaskList,
     TaskFilter? taskFilter,
   }) {
     return TasksBlocState(
-      status ?? this.status,
+      listStatus ?? this.listStatus,
+      lastActionStatus: lastActionStatus ?? this.lastActionStatus,
       sourceTaskList: sourceTaskList ?? this.sourceTaskList,
       filteredTaskList: filteredTaskList ?? this.filteredTaskList,
       taskFilter: taskFilter ?? this.taskFilter,

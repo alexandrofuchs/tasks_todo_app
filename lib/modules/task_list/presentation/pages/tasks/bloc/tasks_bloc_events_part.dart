@@ -2,10 +2,10 @@ part of 'tasks_bloc.dart';
 
 abstract class TasksBlocEvent extends Equatable {}
 
-class OnSaveTasks extends TasksBlocEvent {
+class OnAddTasks extends TasksBlocEvent {
   final List<Task> tasks;
 
-  OnSaveTasks(this.tasks);
+  OnAddTasks(this.tasks);
 
   @override
   List<Object?> get props => [tasks];
@@ -18,6 +18,15 @@ class OnSetTasks extends TasksBlocEvent {
 
   @override
   List<Object?> get props => [modifiedTasks];
+}
+
+class OnMarkAsRemovedTasks extends TasksBlocEvent {
+  final List<Task> tasksToRemove;
+
+  OnMarkAsRemovedTasks(this.tasksToRemove);
+
+  @override
+  List<Object?> get props => [tasksToRemove];
 }
 
 class OnRemoveTasks extends TasksBlocEvent {

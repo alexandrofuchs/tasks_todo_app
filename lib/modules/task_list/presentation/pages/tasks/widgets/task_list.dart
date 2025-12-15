@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:task_todo_app/core/theme/colors/app_colors.dart';
 import 'package:task_todo_app/modules/task_list/domain/entities/task.dart';
 import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/bloc/tasks_bloc.dart';
@@ -23,69 +24,88 @@ class _TaskListWidgetState extends State<TaskListWidget> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        selectedTasks.isNotEmpty
-            ? SelectedTaskActionsWidget(
-                bloc: widget.bloc,
-                selectedTasks: selectedTasks,
-              )
-            : Container(
-                alignment: Alignment.topLeft,
-                height: 100,
-                color: AppColors.primaryDarkColor,
-                child: Row(
-                  children: [
-                    Container(
-                      margin: EdgeInsets.only(left: 15, right: 15),
-                      decoration: BoxDecoration(
-                        // color: AppColors.backgroundColor,
-                      ),
-                      width: 20,
-                      height: 20,
-                      child: Icon(
-                        Icons.list_alt,
-                        color: AppColors.primaryLightColor,
-                      ),
+        ColoredBox(
+          color: AppColors.primaryDarkColor,
+          child: AnimatedCrossFade(
+            firstChild: Container(
+              alignment: Alignment.topLeft,
+              height: 50,
+              color: AppColors.primaryDarkColor,
+              child: Row(
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(left: 15, right: 15),
+                    decoration: BoxDecoration(
+                      // color: AppColors.backgroundColor,
                     ),
-                    Text(
-                      "Suas Tarefas",
-                      style: TextStyle(
-                        color: AppColors.secundaryColor,
-                        fontSize: 23,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    width: 20,
+                    height: 20,
+                    child: Icon(
+                      Icons.list_alt,
+                      color: AppColors.primaryLightColor,
                     ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    "Lista de Tarefas",
+                    style: TextStyle(
+                      color: AppColors.primaryLightColor,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
-        TasksSegmentedWidget(bloc: widget.bloc),
-
-        Padding(
-          padding: const EdgeInsets.all(15),
-          child: ListView.builder(
-            shrinkWrap: true,
-            physics: ClampingScrollPhysics(),
-            itemBuilder: (context, index) => TaskItem(
-              task: widget.taskList[index],
-              isSelected: selectedTasks.contains(widget.taskList[index]),
-              onToggleSelection: (value) {
+            ),
+            secondChild: SelectedTaskActionsWidget(
+              bloc: widget.bloc,
+              selectedTasks: selectedTasks,
+              onRemoveTasks: () {},
+              unselectAll: (value) {
                 if (value == null) return;
-
-                if (!value) {
+                if (value == false) {
                   setState(() {
-                    selectedTasks.remove(widget.taskList[index]);
+                    selectedTasks.clear();
                   });
-
-                  return;
                 }
-
-                setState(() {
-                  selectedTasks.add(widget.taskList[index]);
-                });
               },
             ),
-            itemCount: widget.taskList.length,
+            crossFadeState: selectedTasks.isEmpty
+                ? CrossFadeState.showFirst
+                : CrossFadeState.showSecond,
+            duration: 300.ms,
           ),
         ),
+
+        TasksSegmentedWidget(bloc: widget.bloc),
+
+        widget.taskList.isEmpty
+            ? Center(child: Text("Sem tarefas"))
+            : Expanded(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  physics: ClampingScrollPhysics(),
+                  itemBuilder: (context, index) => TaskItem(
+                    task: widget.taskList[index],
+                    isSelected: selectedTasks.contains(widget.taskList[index]),
+                    onToggleSelection: (value) {
+                      if (value == null) return;
+
+                      if (!value) {
+                        setState(() {
+                          selectedTasks.remove(widget.taskList[index]);
+                        });
+
+                        return;
+                      }
+
+                      setState(() {
+                        selectedTasks.add(widget.taskList[index]);
+                      });
+                    },
+                  ).animate().moveX(delay: (200 * (index + 1)).ms, begin: -500),
+                  itemCount: widget.taskList.length,
+                ),
+              ),
       ],
     );
   }

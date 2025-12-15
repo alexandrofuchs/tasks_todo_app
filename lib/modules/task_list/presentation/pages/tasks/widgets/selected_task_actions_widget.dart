@@ -1,51 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:task_todo_app/core/theme/colors/app_colors.dart';
+import 'package:task_todo_app/core/theme/text_styles/app_default_text_styles.dart';
 import 'package:task_todo_app/modules/task_list/domain/entities/task.dart';
 import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/bloc/tasks_bloc.dart';
-import 'package:task_todo_app/modules/task_list/presentation/pages/tasks/widgets/task_action_button.dart';
 
 class SelectedTaskActionsWidget extends StatelessWidget {
   final TasksBloc bloc;
   final Set<Task> selectedTasks;
+  final void Function(bool? value)? unselectAll;
+  final void Function() onRemoveTasks;
 
   const SelectedTaskActionsWidget({
     super.key,
     required this.selectedTasks,
     required this.bloc,
+    required this.unselectAll,
+    required this.onRemoveTasks,
   });
 
   @override
   Widget build(BuildContext context) {
     Future<bool?> showActionConfirmationDialog() async =>
-        await showAdaptiveDialog<bool>(
+        await showDialog<bool>(
           context: context,
           useSafeArea: true,
           animationStyle: AnimationStyle(),
           builder: (context) => Scaffold(
-            appBar: AppBar(title: Text("Confirmação")),
             body: Container(
               color: AppColors.secundaryColor,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      Icon(
+                        Icons.delete,
+                        size: 60,
+                        color: AppColors.primaryDarkColor,
+                      ),
+                      Icon(Icons.warning, color: Colors.redAccent, size: 32),
+                    ],
+                  ),
+                  SizedBox(height: 20),
                   Text(
                     "Deseja mesmo excluir a(s) tarefa(s) selecionada(s)?",
-                    style: TextStyle(fontWeight: FontWeight.w500),
+                    style: AppDefaultTextStyles.bodyMedium,
                   ),
+                  SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      TaskActionButtonWidget(
-                        action: () {
+                      TextButton(
+                        onPressed: () {
                           Navigator.pop(context, false);
                         },
-                        title: "CANCELAR",
+                        child: Text("CANCELAR"),
                       ),
-                      TaskActionButtonWidget(
-                        action: () {
+                      SizedBox(width: 10),
+                      FilledButton(
+                        onPressed: () {
                           Navigator.pop(context, true);
                         },
-                        title: "CONFIRMAR",
+                        child: Text("CONFIRMAR"),
                       ),
                     ],
                   ),
@@ -58,26 +75,28 @@ class SelectedTaskActionsWidget extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(color: AppColors.primaryDarkColor),
       padding: EdgeInsets.only(left: 5, right: 5),
-      height: 100,
       margin: EdgeInsets.only(bottom: 0),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(
-              '${selectedTasks.length} tarefas selecionadas',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryLightColor,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Checkbox(value: true, onChanged: unselectAll),
+              Text(
+                '${selectedTasks.length} tarefa(s) selecionada(s)',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryLightColor,
+                ),
               ),
-            ),
+            ],
           ),
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
                 tooltip: "Marcar como concluída(s)",
-                icon: Icon(Icons.check),
+                icon: Icon(Icons.check_circle),
                 onPressed: () {
                   List<Task> modifiedTasks = [];
 
@@ -98,6 +117,16 @@ class SelectedTaskActionsWidget extends StatelessWidget {
                   final isConfirmed = await showActionConfirmationDialog();
 
                   if (isConfirmed == true) {
+                    List<Task> tasksToRemove = [];
+                    for (var element in selectedTasks) {
+                      tasksToRemove.add(
+                        element.copyWith(taskStatus: TaskStatus.removed),
+                      );
+                    }
+
+                    bloc.add(OnMarkAsRemovedTasks(tasksToRemove));
+                    await Future.delayed(Duration(milliseconds: 600));
+
                     bloc.add(OnRemoveTasks(selectedTasks.toList()));
                     selectedTasks.clear();
                   }
